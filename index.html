@@ -7,8 +7,7 @@
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
 html,body{margin:0;height:100%;background:#eef7f2;font-family:sans-serif;color:#12301b}
-iframe{border:0;width:100%;height:100%;display:block}
-#m{position:fixed;inset:0;z-index:10;background:#eef7f2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+#m{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -20,38 +19,15 @@ var LIFF_ID = '2012827988-fBCWIGSv';
 var GAS_URL = 'https://script.google.com/a/macros/pt.co.th/s/AKfycbx2EBVTfKsNuitOCJiTai888LZgLfN6VYkaeuIIHTScvZTZAA3m_Kf35aALUWADYto8/exec';
 // ==========================
 
-var frame = null, got = false;
-function say(t){ var m=document.getElementById('m'); m.style.display='flex'; m.innerHTML=t; }
+function say(t){ document.getElementById('m').innerHTML = t; }
 liff.init({ liffId: LIFF_ID }).then(function () {
   if (!liff.isLoggedIn()) { liff.login(); return; }
-  frame = document.createElement('iframe');
-  frame.src = GAS_URL;
-  frame.allow = 'geolocation; camera';
-  document.body.appendChild(frame);
-  document.getElementById('m').style.display = 'none';
-  setTimeout(function () {
-    if (got) return;
-    var u = GAS_URL;
-    say('<div><b>แอปไม่ตอบสนองภายใน 12 วินาที</b><br><br>' +
-      (/^https:\/\/script\.google\.com\//.test(u) ? 'ลิงก์ Apps Script: ' + u.slice(0, 55) + '...<br>' : '<b style="color:#b71c1c">GAS_URL ยังไม่ได้ใส่ลิงก์ที่ถูกต้อง</b><br>') +
-      '<br>ตรวจ: ลิงก์ /exec ถูกต้อง, Deploy เป็น Anyone, วาง Index.html ใหม่แล้ว Deploy New version<br><br>' +
-      '<button onclick="location.reload()" style="padding:10px 20px;font-size:15px">ลองใหม่</button></div>');
-  }, 12000);
+  var tk = liff.getIDToken();
+  if (!tk) { say('ไม่ได้รับ ID token จาก LINE<br>ตรวจว่า LIFF เปิด scope openid แล้ว'); return; }
+  if (!/^https:\/\/script\.google\.com\//.test(GAS_URL)) { say('GAS_URL ยังไม่ได้ใส่ลิงก์ Apps Script ที่ถูกต้อง'); return; }
+  say('กำลังเปิดระบบ...');
+  location.replace(GAS_URL + (GAS_URL.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(tk));
 }).catch(function (e) { say('เริ่ม LIFF ไม่ได้<br>' + String(e && e.message || e)); });
-
-// หน้าแอป (อยู่ใน iframe) ขอ ID token จากหน้านี้ ซึ่งเป็นหน้าเดียวที่ LIFF มองเห็นการล็อกอิน
-window.addEventListener('message', function (e) {
-  var d = e.data;
-  if (!d || d.ptg !== 'req') return;
-  if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return; // รับเฉพาะจากหน้า Apps Script
-  got = true;
-  if (d.type === 'token') {
-    e.source.postMessage({ ptg: 'res', id: d.id, v: liff.getIDToken() || '' }, e.origin);
-  } else if (d.type === 'relogin') {
-    try { liff.logout(); } catch (x) {}
-    liff.login();
-  }
-});
 </script>
 </body>
 </html>

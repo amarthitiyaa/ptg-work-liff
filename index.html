@@ -31,7 +31,6 @@ if (!/https:\/\/script\.google\.com\//.test(GAS_URL)) {
   toWeb();                                   // ไม่ได้เปิดจากแอป LINE → ไม่บังคับล็อกอิน LINE
 } else {
   liff.init({ liffId: LIFF_ID }).then(function () {
-    if (!liff.isInClient()) { toWeb(); return; }
     if (!liff.isLoggedIn()) { liff.login(); return; }
     var tk = liff.getIDToken();
     if (!tk) { say('ไม่ได้รับ ID token จาก LINE<br>ตรวจว่า LIFF เปิด scope openid แล้ว'); return; }

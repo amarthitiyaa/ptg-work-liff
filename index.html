@@ -19,15 +19,26 @@ var LIFF_ID = '2012827988-fBCWIGSv';
 var GAS_URL = 'https://script.google.com/a/macros/pt.co.th/s/AKfycbx2EBVTfKsNuitOCJiTai888LZgLfN6VYkaeuIIHTScvZTZAA3m_Kf35aALUWADYto8/exec';
 // ==========================
 
+// ลิงก์เดียวสำหรับทุกคน:
+//  - เปิดจากแอป LINE  → เข้าด้วย LINE (พนักงานขับรถ / หัวหน้างานที่ลงเวลา)
+//  - เปิดจากเบราว์เซอร์ (คอม หรือมือถือนอกแอป LINE) → ไปหน้าเข้าสู่ระบบด้วยรหัสพนักงาน
 function say(t){ document.getElementById('m').innerHTML = t; }
-liff.init({ liffId: LIFF_ID }).then(function () {
-  if (!liff.isLoggedIn()) { liff.login(); return; }
-  var tk = liff.getIDToken();
-  if (!tk) { say('ไม่ได้รับ ID token จาก LINE<br>ตรวจว่า LIFF เปิด scope openid แล้ว'); return; }
-  if (!/^https:\/\/script\.google\.com\//.test(GAS_URL)) { say('GAS_URL ยังไม่ได้ใส่ลิงก์ Apps Script ที่ถูกต้อง'); return; }
-  say('กำลังเปิดระบบ...');
-  location.replace(GAS_URL + (GAS_URL.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(tk));
-}).catch(function (e) { say('เริ่ม LIFF ไม่ได้<br>' + String(e && e.message || e)); });
+function toWeb(){ location.replace(GAS_URL); }
+
+if (!/https:\/\/script\.google\.com\//.test(GAS_URL)) {
+  say('GAS_URL ยังไม่ได้ใส่ลิงก์ Apps Script ที่ถูกต้อง');
+} else if (!/\bLine\//i.test(navigator.userAgent)) {
+  toWeb();                                   // ไม่ได้เปิดจากแอป LINE → ไม่บังคับล็อกอิน LINE
+} else {
+  liff.init({ liffId: LIFF_ID }).then(function () {
+    if (!liff.isInClient()) { toWeb(); return; }
+    if (!liff.isLoggedIn()) { liff.login(); return; }
+    var tk = liff.getIDToken();
+    if (!tk) { say('ไม่ได้รับ ID token จาก LINE<br>ตรวจว่า LIFF เปิด scope openid แล้ว'); return; }
+    say('กำลังเปิดระบบ...');
+    location.replace(GAS_URL + (GAS_URL.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(tk));
+  }).catch(function (e) { say('เริ่ม LIFF ไม่ได้<br>' + String(e && e.message || e)); });
+}
 </script>
 </body>
 </html>

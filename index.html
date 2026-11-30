@@ -2,6 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ระบบบันทึกการทำงาน</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -25,9 +26,14 @@ var GAS_URL = 'https://script.google.com/a/macros/pt.co.th/s/AKfycbx2EBVTfKsNuit
 function say(t){ document.getElementById('m').innerHTML = t; }
 function toWeb(){ location.replace(GAS_URL); }
 
-if (!/https:\/\/script\.google\.com\//.test(GAS_URL)) {
+var VER = 'v3';
+var IN_LINE = /\bLine\//i.test(navigator.userAgent);
+if (/[?&]debug/.test(location.search)) {
+  // เปิดด้วย ?debug=1 เพื่อดูว่าหน้านี้เห็นอะไร (ไม่พาไปไหน)
+  say('เวอร์ชันหน้านี้: ' + VER + '<br>เปิดจากแอป LINE: ' + (IN_LINE ? 'ใช่' : 'ไม่ใช่') + '<br><small style="word-break:break-all">' + navigator.userAgent + '</small>');
+} else if (!/https:\/\/script\.google\.com\//.test(GAS_URL)) {
   say('GAS_URL ยังไม่ได้ใส่ลิงก์ Apps Script ที่ถูกต้อง');
-} else if (!/\bLine\//i.test(navigator.userAgent)) {
+} else if (!IN_LINE) {
   toWeb();                                   // ไม่ได้เปิดจากแอป LINE → ไม่บังคับล็อกอิน LINE
 } else {
   liff.init({ liffId: LIFF_ID }).then(function () {
